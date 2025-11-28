@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>歴史と恋の共通テスト 〜ホストと乙女編〜</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- 明るいピンク基調のテーマ --- */
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #fce7f6; /* Very Light Pink (Pink-100) */
+            color: #1f2937; /* Dark Gray text for contrast */
+        }
+        .game-container {
+            max-width: 900px;
+            min-height: 100vh;
+        }
+        .message-box {
+            background-color: rgba(255, 255, 255, 0.9); /* White Transparent */
+            border: 3px solid #ec4899; /* Strong Pink border (Pink-600) */
+            border-radius: 12px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 10px rgba(236, 72, 153, 0.2);
+        }
+        .scenario-image {
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        /* Common Action Buttons (Strong Pink) */
+        .action-btn {
+            transition: all 0.2s;
+            background-color: #db2777; /* Pink-600 darker base for button */
+            border: 2px solid #ec4899; /* Pink-600 border */
+            color: white; /* Ensure text is white */
+        }
+        .action-btn:hover {
+            background-color: #f9a8d4; /* Pink-300 on hover for strong visual feedback */
+            color: #1a1a1a; /* Dark text on bright button hover */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(249, 168, 212, 0.5); /* Matching shadow */
+        }
+        /* Quiz Specific Styles */
+        .quiz-choice-btn {
+            background-color: #fbcfe8; /* Pink-200 for light background */
+            color: #831843; /* Dark Pink text */
+            border-left: 5px solid #db2777; /* Strong Pink line */
+        }
+        .quiz-choice-btn:hover:not([disabled]) {
+            background-color: #f9a8d4; /* Lighter pink on hover */
+        }
+        .correct-quiz {
+            background-color: #059669 !important; /* Green */
+            border-left: 5px solid #10b981 !important; 
+            color: white !important;
+        }
+        .incorrect-quiz {
+            background-color: #b91c1c !important; /* Red */
+            border-left: 5px solid #f87171 !important; 
+            color: white !important;
+        }
+        #quiz-next-button {
+            background-color: #db2777; /* Pink-600 */
+        }
+        #quiz-next-button:hover {
+            background-color: #f9a8d4; 
+            color: #1a1a1a;
+        }
+        /* キャラクター名の強調色 */
+        .name-ren { color: #8b5cf6; } /* Violet-500 for noble/flashy */
+        .name-setsuna { color: #06b6d4; } /* Cyan-500 for cool/melancholy */
+        .name-system { color: #3b82f6; }
+        .name-protagonist { color: #ec4899; font-style: italic;} /* Pink-500 for protagonist */
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="game-container mx-auto flex flex-col justify-center items-center">
+        <h1 class="text-4xl font-bold text-pink-700 mb-6 text-center">歴史と恋の共通テスト 〜ホストと乙女編〜</h1>
+
+        <!-- トキメキ度・情報エリア -->
+        <div id="info-bar" class="w-full justify-between p-3 bg-pink-300 rounded-lg mb-4 hidden flex">
+            <span class="text-lg font-semibold text-pink-900">トキメキ度: <span id="love-points">0</span> %</span>
+            <span class="text-lg font-semibold text-red-700">時代: <span id="current-era">開始前</span></span>
+        </div>
+
+        <!-- --------------------------------------- -->
+        <!-- 1. ホーム画面 (home) -->
+        <!-- --------------------------------------- -->
+        <div id="home-view" class="w-full flex flex-col items-center p-6 text-center">
+            <p class="text-2xl mb-8">ようこそ、乙女な受験生。キザな彼らとのトキメキを求めて、時空を超えましょう。</p>
+            <button onclick="startScenario('era_select')" class="action-btn w-full max-w-sm p-4 font-bold text-2xl rounded-lg mb-4">
+                🌹 時代選択（キザな彼らとの出会い）
+            </button>
+            <button onclick="loadQuizCorner()" class="action-btn w-full max-w-sm p-4 font-bold text-2xl rounded-lg">
+                💡 クイズコーナー（共通テスト対策）
+            </button>
+        </div>
+
+        <!-- --------------------------------------- -->
+        <!-- 2. 時代選択画面 (era_select) -->
+        <!-- --------------------------------------- -->
+        <div id="era-select-view" class="w-full hidden flex-col items-center p-6 text-center">
+            <h2 class="text-3xl font-bold text-pink-600 mb-6">時代選択</h2>
+            <p class="text-xl mb-8">運命の恋人は、どの時代に待っている？</p>
+            
+            <button onclick="startScenario('edo_intro')" class="action-btn w-full max-w-md p-4 font-bold text-xl rounded-lg mb-4">
+                【江戸時代編】彼：時永 蓮（ときなが れん）- キザな貴公子ホスト
+            </button>
+            <button onclick="startScenario('meiji_intro')" class="action-btn w-full max-w-md p-4 font-bold text-xl rounded-lg mb-8">
+                【明治・大正時代編】彼：九条 刹那（くじょう せつな）- 憂いの革命家ホスト
+            </button>
+
+            <button onclick="changeView('home')" class="text-gray-600 hover:text-pink-600 transition duration-150">
+                ホームに戻る
+            </button>
+        </div>
+
+        <!-- --------------------------------------- -->
+        <!-- 3. シナリオモード (scenario_mode) -->
+        <!-- --------------------------------------- -->
+        <div id="scenario-mode-view" class="w-full hidden flex-col items-center">
+            <!-- シナリオ画像 -->
+            <div id="scenario-image-container" class="w-full h-48 sm:h-64 mb-6">
+                <!-- 汎用画像プレースホルダーに変更 -->
+                <img id="scenario-img" src="https://placehold.co/900x400/fce7f6/1f2937?text=SCENE+IMAGE" alt="シナリオ背景" class="scenario-image w-full h-full">
+            </div>
+
+            <!-- メッセージボックス -->
+            <div class="message-box w-full p-6 mb-6">
+                <p id="character-name" class="text-xl font-bold mb-2"></p>
+                <p id="scenario-text" class="text-lg leading-relaxed"></p>
+            </div>
+
+            <!-- 選択肢コンテナ -->
+            <div id="choices-container" class="w-full space-y-3">
+                <!-- 選択肢がここに挿入される -->
+            </div>
+        </div>
+
+        <!-- --------------------------------------- -->
+        <!-- 4. クイズコーナー (quiz_corner_view) -->
+        <!-- --------------------------------------- -->
+        <div id="quiz-corner-view" class="w-full hidden flex-col items-center p-6">
+            <h2 class="text-3xl font-bold text-pink-600 mb-6 text-center">💡 歴史知識力テスト（共通テスト対策）</h2>
+            
+            <!-- クイズ表示エリア -->
+            <div id="quiz-question-area" class="w-full">
+                <p id="quiz-corner-question-text" class="text-xl leading-relaxed mb-4 p-4 bg-white rounded-lg border border-pink-500 shadow-md"></p>
+                
+                <!-- 4択選択肢コンテナ -->
+                <div id="quiz-corner-choices" class="w-full space-y-3 mb-6">
+                </div>
+            </div>
+
+            <!-- クイズ結果エリア -->
+            <!-- Tailwind CSS クラスを調整し、解説を区切られたブロックにする -->
+            <div id="quiz-result-area" class="w-full p-4 bg-pink-100 rounded-lg mt-4 hidden shadow-inner border border-pink-300">
+                <h3 id="quiz-result-text" class="text-xl font-bold mb-3 text-pink-900"></h3>
+                
+                <!-- 解説専用のdivを追加し、文字サイズを小さくする -->
+                <div id="quiz-explanation-text-container" class="p-3 bg-white rounded-md border border-gray-300 shadow-sm">
+                    <p id="quiz-explanation-text" class="text-sm text-gray-700 leading-relaxed"></p>
+                </div>
+
+                <button id="quiz-next-button" onclick="goToNextQuiz()" class="mt-4 w-full text-white font-bold py-2 rounded-lg transition duration-150 ease-in-out">
+                    次の問題へ
+                </button>
+            </div>
+
+            <button onclick="changeView('home'); resetQuizCornerState();" class="text-gray-600 hover:text-pink-600 transition duration-150 mt-8">
+                ホームに戻る
+            </button>
+        </div>
+
+
+        <!-- --------------------------------------- -->
+        <!-- 5. 共通の結果/エンディング画面 (game_end_view) -->
+        <!-- --------------------------------------- -->
+        <div id="game-end-view" class="w-full hidden flex-col items-center p-6 text-center">
+            <h2 class="text-3xl font-bold text-pink-700 mb-6">結果発表</h2>
+            <p id="final-message" class="text-xl mb-8"></p>
+            <button onclick="initializeGame()" class="action-btn w-full max-w-sm p-4 font-bold text-2xl rounded-lg">
+                最初からやり直す
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // ゲーム状態の変数
+        let lovePoints = 0; // トキメキ度
+        let currentView = 'home';
+        let currentSceneId = null;
+        let quizMode = null; // 'scenario' or 'corner'
+        let quizDataIndex = 0;
+        let quizScore = 0;
+
+        // 汎用画像プレースホルダーURL
+        const GENERIC_PLACEHOLDER_URL = 'https://placehold.co/900x400/fce7f6/1f2937?text=SCENE+IMAGE';
+
+        // キャラクター名表示用のマッピング
+        const CharacterMap = {
+            'player': '【主人公（乙女）】',
+            'ren': '時永 蓮（ときなが れん）',
+            'setsuna': '九条 刹那（くじょう せつな）',
+            'system': 'システム',
+            'quiz_master': 'クイズマイスター'
+        };
+
+        // UI要素の取得（省略：変更なし）
+        const views = {
+            'home': document.getElementById('home-view'),
+            'era_select': document.getElementById('era-select-view'),
+            'scenario': document.getElementById('scenario-mode-view'),
+            'quiz_corner': document.getElementById('quiz-corner-view'),
+            'game_end': document.getElementById('game-end-view')
+        };
+        const infoBarEl = document.getElementById('info-bar');
+        const lovePointsEl = document.getElementById('love-points');
+        const currentEraEl = document.getElementById('current-era');
+        const scenarioImgEl = document.getElementById('scenario-img');
+        const characterNameEl = document.getElementById('character-name');
+        const scenarioTextEl = document.getElementById('scenario-text');
+        const choicesContainerEl = document.getElementById('choices-container');
+        const quizResultAreaEl = document.getElementById('quiz-result-area');
+        const quizResultTextEl = document.getElementById('quiz-result-text');
+        const quizExplanationTextEl = document.getElementById('quiz-explanation-text');
+        const quizNextButtonEl = document.getElementById('quiz-next-button');
+        const finalMessageEl = document.getElementById('final-message');
+        
+        // クイズコーナー専用要素
+        const quizCornerQuestionTextEl = document.getElementById('quiz-corner-question-text');
+        const quizCornerChoicesEl = document.getElementById('quiz-corner-choices');
+
+
+        // ===============================================
+        // データの定義
+        // ===============================================
+
+        // 共通テスト4択クイズデータ（番外編用/クイズコーナー用）
+        const extraQuizData = [
+            {
+                id: 'eq1',
+                question: "江戸時代の農業技術の発達に関する記述として、最も適切なものを選べ。",
+                choices: [
+                    "A. 農業技術の発達により、畿内を中心に麦・粟・稗などの雑穀が作付けの中心となった。",
+                    "B. 奈良時代に伝来した『広益国産考』の普及により、農民に大いに役立った。",
+                    "C. 慶安の御触書に代表されるように、農民による商品作物の栽培は厳しく禁止されていた。",
+                    "D. 江戸時代中期以降、米の多収穫を目的として『農具便益論』などの農書が普及した。"
+                ],
+                correctAnswer: "D",
+                plausibleAnswer: "A", 
+                explanation: "正解はDです。\n\n【Aのポイント】江戸時代中期以降は米だけでなく、綿花や菜種などの商品作物の栽培が拡大し、農業の中心となりました。雑穀が作付けの中心だったのは初期の頃までです。\n\n【Bのポイント】『広益国産考』は大蔵永常の著作で江戸時代後期に出版されており、記述が不正確です。\n\n【Cのポイント】慶安の御触書は商品作物の栽培を禁止していません。商品作物は経済発展のため奨励されました。\n\n【Dの正しさ】『農具便益論』（大蔵永常）などの農書が普及し、米の多収穫に貢献した、という記述が最も適切です。",
+                points: 10,
+                partialPoints: 5 
+            },
+            {
+                id: 'eq2',
+                question: "江戸時代の産業のうち、幕府の財政を支える主要な特産物とその産地の組み合わせとして、最も不適切なものを選べ。",
+                choices: [
+                    "A. 陶磁器：伊万里・有田（対外輸出の拠点）",
+                    "B. 鉄：出雲（たたら製鉄で有名）",
+                    "C. 漆器：会津・輪島（主に庶民生活用）",
+                    "D. 織物：西陣（絹織物）、上野・桐生（絹の生産地）"
+                ],
+                correctAnswer: "A",
+                plausibleAnswer: "B", 
+                explanation: "正解はAです。問われているのは「最も不適切なもの」です。\n\n【Aの不適切さ】伊万里は積み出し港でしたが、「対外輸出の拠点」という記述は不正確です。長崎が出島を窓口として、制限付きで対外貿易を担いました。有田は陶磁器の生産地です。\n\n【B, C, Dの正しさ】これらはすべて記述の通り適切です。特にBの出雲のたたら製鉄は重要です。",
+                points: 10,
+                partialPoints: 5
+            },
+            {
+                id: 'eq3',
+                question: "明治時代から大正時代にかけての産業発達に関する記述として、最も適切なものを選べ。",
+                choices: [
+                    "A. 日清戦争後、官営事業の払い下げが進められ、その先駆けとして八幡製鉄所が設立された。",
+                    "B. 日露戦争後、日本は綿糸生産で世界一となり、主要輸出品が絹糸から綿糸へと完全に転換した。",
+                    "C. 大正時代の戦時景気において、欧米への輸出が激増し、日本は債務国から債権国へと転換した。",
+                    "D. 昭和時代初期に、日窒コンツェルンが電力需要の多い水力発電所に注目し、化学工業を発達させた。"
+                ],
+                correctAnswer: "C",
+                plausibleAnswer: "B", 
+                explanation: "正解はCです。\n\n【Cの正しさ】第一次世界大戦中の大戦景気により、日本は輸出で巨額の利益を得て、**債務国から債権国**へと国際的な立場が大きく転換したのが最も適切な記述です。\n\n【Aのポイント】官営事業の払い下げは主に1880年代初頭（松方デフレ期）です。八幡製鉄所は日清戦争後（1901年）に**官営で設立**されました。\n\n【Bのポイント】日本は綿糸生産で世界一にはなっていません（アジア一止まり）。主要輸出品は生糸が中心であり続けました。\n\n【Dのポイント】日窒コンツェルンによる水力発電の活用は「大正末期から昭和初期」の出来事ですが、この設問ではより大きな変化であるCが最も適切です。",
+                points: 10,
+                partialPoints: 5
+            }
+        ];
+
+
+        // ----------------------------------------------------
+        // ★★★ シナリオデータ（キザホストと乙女主人公に全面更新） ★★★
+        // ----------------------------------------------------
+        const scenarioData = {
+            // ---------------- 江戸時代：時永 蓮（キザな貴公子ホスト） ----------------
+            'edo_intro': {
+                name: 'ren',
+                text: 'あなたは気がつくと、賑わう江戸の町人地にいた。そこに、眩しい笑顔でこちらを見つめる貴公子風の男性が立っている。\n蓮「やあ、君。まるで時代を間違えてきた天使みたいだね。僕の瞳に映るほど美しいよ。ここは江戸、そして僕は時永 蓮。愛も知識も、美しくなくては意味がない。さあ、僕の時間を買ったつもりで、その甘い知識を捧げてくれるかな？」',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                era: '江戸時代（貴公子）',
+                choices: [
+                    { text: '（A）彼のキザな言動にときめき、知識で力になりたいと申し出る', next: 'edo_scene1_q', points: 5 },
+                    { text: '（B）「ホストですか？」と冷静に質問する', next: 'edo_scene1_fail' }
+                ]
+            },
+            'edo_scene1_fail': {
+                name: 'ren',
+                text: '蓮「フフ…僕という存在は、時代を超えた芸術品さ。君の冷静さは、僕の情熱を試しているようだね。トキメキ度-10」',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（A）「すみません！お手伝いさせてください」と謝る', next: 'edo_scene1_q', points: 5 }
+                ],
+                points: -10
+            },
+            'edo_scene1_q': {
+                name: 'player',
+                text: '（うぅ…キザだけど、このドキドキは本物かも！彼の役に立ちたい…！）\n\n蓮「実はね、僕の家は大店を継ぐことになっていて。最近、米以外の作物で儲けようと企んでいるんだ。でも、どの道具を使えば、僕の享楽的なライフをさらに豊かにできるか、君の未来の輝きで教えてくれないかな？」\n\n【歴史知識チェック①】江戸時代中期に、米の多収穫に貢献し、彼の放蕩生活を支える元手となったとされる農具は？',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（1）脱穀を効率化した「千歯扱（せんばこき）」', next: 'edo_quiz_correct', points: 15 },
+                    { text: '（2）奈良時代からある「備中鍬（びっちゅうぐわ）」', next: 'edo_quiz_incorrect', points: -5 }
+                ]
+            },
+            'edo_quiz_correct': {
+                name: 'ren',
+                text: '蓮「千歯扱…なるほど、効率は美しさに直結する。君の知識は、僕の夜を飾るシャンパンのようだ！（トキメキ度+15）…もっと深く、僕のビジネスに入り込んできていいよ。」',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（主人公）「は、はいっ…！」（顔が真っ赤になる）', next: 'edo_scene2_q' }
+                ]
+            },
+            'edo_quiz_incorrect': {
+                name: 'ren',
+                text: '蓮「備中鍬なんて、地味すぎて僕の美意識に反するね。もっと華のある知識じゃないと、僕を満足させられないよ。トキメキ度-5」',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（主人公）「ご、ごめんなさい…次こそは！」', next: 'edo_scene2_q' }
+                ]
+            },
+            'edo_scene2_q': {
+                name: 'player',
+                text: '（ドキドキが止まらない…！彼のキザな言葉一つ一つが、私の心を掴むわ！今度こそ役に立って、彼を満足させなきゃ！）\n\n蓮「さて、次の舞台は大坂だ。僕は織物問屋に投資しようと思っている。君なら、この畿内で何を大量に買い付けて、僕を大金持ちにしてくれる？僕の愛を勝ち取れるのはどっち？」\n\n【歴史知識チェック②】大坂の織物産業に直結し、商品作物として高値で取引されたものは？',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（1）大阪の産業に直結する「綿花（めんか）」', next: 'edo_end_correct', points: 20 },
+                    { text: '（2）出雲で有名な「鉄（てつ）」の原料', next: 'edo_end_incorrect', points: -5 }
+                ]
+            },
+            'edo_end_correct': {
+                name: 'ren',
+                text: '蓮「綿花！…やっぱり君は、僕の運命の女神だね！（トキメキ度+20）その知性は僕の愛の債権だ。…この借りは、僕の全てで返してあげるよ。」\n\n▶︎ 江戸時代編クリア！\n(明治時代へ)',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（主人公）「彼の瞳に、吸い込まれそう…！」次の時代へ進む', next: 'meiji_intro' }
+                ]
+            },
+            'edo_end_incorrect': {
+                name: 'ren',
+                text: '蓮「鉄？…僕には、君の知識がサビついているように見えるよ。残念。でも、この失敗も愛のスパイスかな？トキメキ度-5」\n\n▶︎ 江戸時代編クリア！\n(明治時代へ)',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '次の時代へ進む', next: 'meiji_intro' }
+                ]
+            },
+            
+            // ---------------- 明治・大正時代：九条 刹那（憂いの革命家ホスト） ----------------
+            'meiji_intro': {
+                name: 'setsuna',
+                text: '次に目覚めると、あたりには煤と、咳き込む人々の声。古びた炭鉱の入り口らしき場所で、深く憂いを帯びた瞳の美形があなたを見つめている。\n刹那「…君か。まるで薄暗い近代に咲いた一輪の純粋な花だ。私は九条 刹那。時代は明治、ここは搾取という名の病に蝕まれた地。全ての知識は、この退廃的な構造を破壊するためにある…君の魂の輝きを、私に預けてくれないか？」',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                era: '明治時代（革命家）',
+                choices: [
+                    { text: '（A）彼の憂いを帯びた瞳に惹かれ、迷わず「同志になりたい」と告げる', next: 'meiji_scene1_q', points: 5 },
+                    { text: '（B）「革命なんて、穏やかじゃない」と尻込みする', next: 'meiji_scene1_fail' }
+                ]
+            },
+            'meiji_scene1_fail': {
+                name: 'setsuna',
+                text: '刹那「穏やかだと？この世の不公平は血を流さずには変わらない。君の優しさは、時に罪となる。トキメキ度-10」',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（A）「刹那さんのヴィジョンを教えてください」と食い下がる', next: 'meiji_scene1_q', points: 5 }
+                ],
+                points: -10
+            },
+            'meiji_scene1_q': {
+                name: 'player',
+                text: '（なんて文学的な人なの…！彼の悲しい瞳の奥にある情熱に触れたい…！同志として、彼を支えなきゃ！）\n\n刹那「この国は、はじめに政府が『殖産興業』という名の光を灯した。しかし、すぐに彼らはその火を政商という名の怪物に譲り渡した。なぜ、政府は労働者の魂を売るような愚行に走ったか、君の未来の真実で暴いてくれないか？」\n\n【歴史知識チェック③】明治初期に官営事業が民間に払い下げられた主な理由は？',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（1）政府の財政負担が大きく、維持が困難だったため', next: 'meiji_quiz_correct', points: 15 },
+                    { text: '（2）政府が民間からノウハウを学ぶため', next: 'meiji_quiz_incorrect', points: -5 }
+                ]
+            },
+            'meiji_quiz_correct': {
+                name: 'setsuna',
+                text: '刹那「そうだ！財政だ！（トキメキ度+15）結局は金だ！資本家の黒い血が、この国のすべてを支配している。君は真実を見抜く瞳を持っているね…同志、いや、私の女神よ。」',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（主人公）「…っ、女神なんて…！」（顔から火が出そう）', next: 'meiji_scene2_q' }
+                ]
+            },
+            'meiji_quiz_incorrect': {
+                name: 'setsuna',
+                text: '刹那「ノウハウなど、この時代には文学で十分だ。彼らはただ重荷を捨てただけ。君の知識には、まだ闘争の火が足りない。トキメキ度-5」',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（主人公）「ごめんなさい、もっと勉強します…！」', next: 'meiji_scene2_q' }
+                ]
+            },
+            'meiji_scene2_q': {
+                name: 'player',
+                text: '（ああ、彼のためなら、私はどんな困難にも立ち向かえる気がする…！彼の憂いの笑顔が見たい！）\n\n刹那「そして時代は大正へ。世界は戦争という名の狂気に染まった。その狂気の中で、資本家たちは巨大な富を得て、この国の立場を変えた。この矛盾の結晶を、君は言葉にできるか？」\n\n【歴史知識チェック④】第一次世界大戦中の大戦景気によって、日本が国際的に変化した最も大きな立場は？',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '（1）債務国（借金国）から債権国（お金を貸す国）へ転換した', next: 'meiji_end_correct', points: 20 },
+                    { text: '（2）綿糸の生産で完全に世界一となり、輸出品が綿糸に統一された', next: 'meiji_end_incorrect', points: -5 }
+                ]
+            },
+            'meiji_end_correct': {
+                name: 'setsuna',
+                text: '刹那「債権国！…そうか、君は私と同じ孤独な真実を知っているんだね。（トキメキ度+20）君の瞳に映る未来の光こそが、私の革命だ。…もう、君を離さない。」\n\n▶︎ 全シナリオクリア！',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '最終結果を見る', next: 'game_end_scenario' }
+                ]
+            },
+            'meiji_end_incorrect': {
+                name: 'setsuna',
+                text: '刹那「世界一？そんな小さな肩書きに、私の魂は囚われない。君にはまだ、この時代の本質が見えていないようだ。トキメキ度-5」\n\n▶︎ 全シナリオクリア！\n(最終結果へ)',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                choices: [
+                    { text: '最終結果を見る', next: 'game_end_scenario' }
+                ]
+            },
+            
+            // ---------------- エンディング ----------------
+            'game_end_scenario': {
+                name: 'system',
+                text: '時空を超えた恋の旅は終わった。あなたの心には、時永蓮の華やかな口説き文句と、九条刹那の憂いを帯びた情熱が深く刻まれている…。\n\n最終トキメキ度：' + lovePoints + 'pt',
+                image: GENERIC_PLACEHOLDER_URL, // 画像消去（一般化）
+                era: '終了',
+                choices: [
+                    { text: 'ホームへ戻る', next: 'home' }
+                ]
+            },
+        };
+
+        // ===============================================
+        // 制御関数（トキメキ度に変更）
+        // ===============================================
+
+        // 画面切り替え（変更なし）
+        function changeView(viewName) {
+            currentView = viewName;
+            // 全て非表示
+            Object.values(views).forEach(el => el.classList.add('hidden'));
+            infoBarEl.classList.add('hidden');
+
+            // 該当ビューを表示
+            const nextViewEl = views[viewName];
+            if (nextViewEl) {
+                nextViewEl.classList.remove('hidden');
+            }
+
+            // シナリオモードでのみ情報バーを表示
+            if (viewName === 'scenario') {
+                infoBarEl.classList.remove('hidden');
+            }
+        }
+
+        // トキメキ度の更新
+        function updateLovePoints(points) {
+            lovePoints += points;
+            lovePointsEl.textContent = lovePoints;
+        }
+
+        // ゲーム初期化
+        function initializeGame() {
+            lovePoints = 0;
+            quizDataIndex = 0;
+            quizScore = 0;
+            lovePointsEl.textContent = lovePoints;
+            changeView('home');
+        }
+
+        // シナリオモード開始
+        function startScenario(startSceneId) {
+            initializeGame(); 
+            quizMode = 'scenario';
+            loadScene(startSceneId);
+        }
+
+        // シーンの読み込み（キャラ名と色付けを修正）
+        function loadScene(sceneId) {
+            if (sceneId === 'home') {
+                initializeGame();
+                return;
+            }
+            
+            currentSceneId = sceneId;
+            const scene = scenarioData[sceneId];
+            
+            changeView('scenario');
+            
+            // 状態リセット
+            quizResultAreaEl.classList.add('hidden');
+            choicesContainerEl.innerHTML = '';
+
+            // シナリオデータの反映
+            currentEraEl.textContent = scene.era || '不明';
+            
+            // プレースホルダー画像URLの更新 (GENERIC_PLACEHOLDER_URLをそのまま使用)
+            scenarioImgEl.src = scene.image || GENERIC_PLACEHOLDER_URL;
+
+            // トキメキ度加算
+            if (scene.points) {
+                updateLovePoints(scene.points);
+            }
+
+            // キャラクター名の表示と色分け
+            const characterName = CharacterMap[scene.name] || '';
+            characterNameEl.textContent = characterName;
+
+            characterNameEl.className = 'text-xl font-bold mb-2'; 
+            let nameColorClass;
+            switch (scene.name) {
+                case 'ren':
+                    nameColorClass = 'name-ren'; // 紫系
+                    break;
+                case 'setsuna':
+                    nameColorClass = 'name-setsuna'; // シアン系
+                    break;
+                case 'player':
+                    nameColorClass = 'name-protagonist'; // 乙女ピンク
+                    break;
+                case 'system':
+                default:
+                    nameColorClass = 'name-system'; // 青
+                    break;
+            }
+            characterNameEl.classList.add(nameColorClass);
+            
+            // シナリオテキストの更新
+            scenarioTextEl.textContent = scene.text;
+
+            // 通常の選択肢の生成
+            if (scene.choices && scene.choices.length > 0) {
+                scene.choices.forEach(choice => {
+                    const button = document.createElement('button');
+                    button.textContent = choice.text;
+                    button.className = 'action-btn w-full p-3 rounded-lg font-semibold';
+                    button.onclick = () => handleChoice(choice);
+                    choicesContainerEl.appendChild(button);
+                });
+            }
+        }
+
+        // 通常の選択肢処理
+        function handleChoice(choice) {
+            if (choice.points !== undefined) {
+                updateLovePoints(choice.points);
+            }
+            
+            if (choice.next === 'game_end_scenario') {
+                showFinalResult('scenario');
+            } else {
+                loadScene(choice.next);
+            }
+        }
+
+
+        // ===============================================
+        // クイズコーナーロジック
+        // ===============================================
+
+        function resetQuizCornerState() {
+            quizScore = 0;
+            quizDataIndex = 0;
+            quizResultAreaEl.classList.add('hidden');
+        }
+
+        function loadQuizCorner() {
+            changeView('quiz_corner');
+            quizMode = 'corner';
+            resetQuizCornerState();
+            startQuizCornerQuestion(0);
+        }
+        
+        function startQuizCornerQuestion(index) {
+            quizResultAreaEl.classList.add('hidden');
+            quizCornerChoicesEl.innerHTML = '';
+            
+            if (index >= extraQuizData.length) {
+                showFinalResult('quiz_corner');
+                return;
+            }
+
+            quizDataIndex = index;
+            const currentQuiz = extraQuizData[quizDataIndex];
+            
+            quizCornerQuestionTextEl.textContent = `【第${index + 1}問】${currentQuiz.question}`;
+            
+            currentQuiz.choices.forEach((choice, idx) => {
+                const choiceLetter = String.fromCharCode(65 + idx);
+                const button = document.createElement('button');
+                button.textContent = choice;
+                button.id = `qc-choice-${choiceLetter}`;
+                button.className = 'quiz-choice-btn w-full text-left p-4 rounded-lg font-semibold transition duration-150 ease-in-out';
+                button.onclick = () => checkQuizCornerAnswer(choiceLetter, currentQuiz);
+                quizCornerChoicesEl.appendChild(button);
+            });
+
+            quizNextButtonEl.classList.add('hidden');
+        }
+
+        function checkQuizCornerAnswer(selectedAnswer, quiz) {
+            if (quizMode !== 'corner') return;
+
+            Array.from(quizCornerChoicesEl.children).forEach(btn => {
+                btn.onclick = null;
+                btn.setAttribute('disabled', 'true');
+            });
+
+            const selectedButton = document.getElementById(`qc-choice-${selectedAnswer}`);
+            const correctButton = document.getElementById(`qc-choice-${quiz.correctAnswer}`);
+            
+            let obtainedPoints = 0;
+
+            if (selectedAnswer === quiz.correctAnswer) {
+                obtainedPoints = quiz.points;
+                quizScore += obtainedPoints;
+                selectedButton.classList.add('correct-quiz');
+                quizResultTextEl.textContent = `満点正解です！(得点+${obtainedPoints}点) - 現在 ${quizScore}点`;
+                quizResultTextEl.classList.remove('text-red-400', 'text-yellow-400');
+                quizResultTextEl.classList.add('text-green-600'); 
+                
+            } else if (selectedAnswer === quiz.plausibleAnswer) {
+                obtainedPoints = quiz.partialPoints;
+                quizScore += obtainedPoints;
+                selectedButton.classList.add('incorrect-quiz'); 
+                correctButton.classList.add('correct-quiz'); 
+                quizResultTextEl.textContent = `惜しい！2択までは絞れていましたね。 (得点+${obtainedPoints}点) - 現在 ${quizScore}点`;
+                quizResultTextEl.classList.remove('text-red-400', 'text-green-600');
+                quizResultTextEl.classList.add('text-yellow-700'); 
+                
+            } else {
+                selectedButton.classList.add('incorrect-quiz');
+                correctButton.classList.add('correct-quiz');
+                quizResultTextEl.textContent = `残念、不正解… - 現在 ${quizScore}点`;
+                quizResultTextEl.classList.remove('text-green-600', 'text-yellow-700');
+                quizResultTextEl.classList.add('text-red-700'); 
+            }
+            
+            // 解説を改行で区切って、強調部分をマークアップする
+            const explanationHtml = quiz.explanation
+                // 最初の行をタイトルとして強調
+                .replace(/^(.*?)\n/, `<span class="text-lg font-bold text-pink-700 block mb-2">$1</span><hr class="border-pink-300 mb-2">`) 
+                // 【...】を太字、青色に
+                .replace(/【(.+?)】/g, (match, p1) => `<span class="font-bold text-blue-600 block mt-2">${p1}</span>`)
+                // 改行を<br>に変換
+                .replace(/\n/g, '<br>');
+
+            quizExplanationTextEl.innerHTML = explanationHtml;
+            
+            quizResultAreaEl.classList.remove('hidden');
+            quizNextButtonEl.classList.remove('hidden');
+        }
+
+        function goToNextQuiz() {
+            startQuizCornerQuestion(quizDataIndex + 1);
+        }
+
+        function showFinalResult(mode) {
+            let message = '';
+            
+            if (mode === 'scenario') {
+                changeView('game_end');
+                const rank = lovePoints >= 30 ? 'SSSランク（運命の愛！）' : lovePoints >= 10 ? 'Aランク（ドキドキが止まらない！）' : 'Bランク（まだ遠い恋…）';
+                message = `シナリオクリア！\n最終トキメキ度は ${lovePoints}pt でした！\nランク: ${rank}\n\n歴史知識とあなたの乙女心が、彼との運命を切り開きました！`;
+            } else if (mode === 'quiz_corner') {
+                changeView('game_end');
+                const maxPoints = extraQuizData.reduce((sum, q) => sum + q.points, 0); 
+                const maxPartialPoints = extraQuizData.reduce((sum, q) => sum + q.partialPoints, 0); 
+                
+                let rankMessage = '';
+                if (quizScore === maxPoints) {
+                    rankMessage = '🎉 満点合格です！歴史知識は完璧！';
+                } else if (quizScore >= maxPoints - maxPartialPoints) { 
+                    rankMessage = '✨ あと一歩で満点！正解の鍵を握るポイント理解力は十分です。';
+                } else {
+                    rankMessage = '💪 まだ伸びしろがあります！不正解の解説を復習しましょう。';
+                }
+
+                message = `クイズコーナー終了！\n全${extraQuizData.length}問中、合計 ${quizScore}点 (満点${maxPoints}点) でした！\n\n${rankMessage}`;
+            }
+            
+            finalMessageEl.innerHTML = message.replace(/\n/g, '<br>');
+        }
+        
+
+        // ===============================================
+        // 初期実行
+        // ===============================================
+        window.onload = initializeGame;
+    </script>
+</body>
+</html>
